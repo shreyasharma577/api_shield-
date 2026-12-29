@@ -1,0 +1,86 @@
+### Run these from top to bottom.
+### If your ids are different, change @wid and @id.
+@base = http://localhost:3000/api
+@wid = 1
+@id = 1
+
+### 1. Is the server awake?
+GET {{base}}/health
+
+### 2. Sign up (this also logs you in)
+POST {{base}}/auth/signup
+Content-Type: application/json
+
+{ "username": "shreya", "password": "shreyashreya" }
+
+### 3. Log in
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "username": "shreya", "password": "shreyashreya" }
+
+### 4. Who am I? (copy workspaceId into @wid)
+GET {{base}}/auth/me
+
+### 5. Register the slow demo API (copy its id into @id)
+POST {{base}}/workspaces/{{wid}}/endpoints
+Content-Type: application/json
+
+{ "name": "Product search", "url": "http://localhost:4000/slow", "authorized": true }
+
+### 6. Register the healthy demo API
+POST {{base}}/workspaces/{{wid}}/endpoints
+Content-Type: application/json
+
+{ "name": "Service status", "url": "http://localhost:4000/healthy", "authorized": true }
+
+### 7. Run a check
+POST {{base}}/endpoints/{{id}}/checks
+
+### 8. Check history
+GET {{base}}/endpoints/{{id}}/checks?limit=20
+
+### 9. One endpoint with its security results
+GET {{base}}/endpoints/{{id}}
+
+### 10. All endpoints
+GET {{base}}/workspaces/{{wid}}/endpoints
+
+### 11. Change the slow limit
+PATCH {{base}}/endpoints/{{id}}
+Content-Type: application/json
+
+{ "latencyThresholdMs": 1500 }
+
+### 12. Dashboard numbers
+GET {{base}}/workspaces/{{wid}}/summary
+
+### 13. Dashboard graphs
+GET {{base}}/workspaces/{{wid}}/trends
+
+### 14. Security screen
+GET {{base}}/workspaces/{{wid}}/security
+
+### 15. Open alerts
+GET {{base}}/workspaces/{{wid}}/alerts?state=open
+
+### 16. My workspaces
+GET {{base}}/workspaces
+
+### 17. Create a workspace
+POST {{base}}/workspaces
+Content-Type: application/json
+
+{ "name": "College portal" }
+
+### 18. Google login (works after you add GOOGLE_CLIENT_ID and have the frontend)
+POST {{base}}/auth/google
+Content-Type: application/json
+
+{ "credential": "token-from-google" }
+
+### 19. Delete an endpoint
+DELETE {{base}}/endpoints/{{id}}
+
+### 20. Log out
+POST {{base}}/auth/logout
