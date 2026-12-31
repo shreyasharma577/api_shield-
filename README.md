@@ -1,153 +1,164 @@
-# APIShield backend
 
-Built in the same style as your `prac` project: Express, MySQL, and routes → controllers → models.
+# 🛡️ APIShield
 
-## 1. Run it
+### An API Monitoring and Security Dashboard
 
-You need Node.js 22 or newer, and MySQL running.
+APIShield is a web-based platform designed to help developers register, monitor, and manage their API endpoints while tracking availability, response performance, and potential security issues.
 
-1. Open this folder in VS Code.
-2. Open `.env` and put your MySQL password in `DB_PASSWORD`. Keep the quotes.
-3. Run these in the terminal:
+It provides a centralized dashboard for managing API workspaces, performing health checks, reviewing security findings, and monitoring endpoint history.
 
+## ✨ Features
+
+- **Authentication:** User registration, login, and session-based authentication.
+- **Workspace Management:** Organize API endpoints into workspaces.
+- **Endpoint Management:** Register, view, and delete monitored endpoints.
+- **Health Monitoring:** Manually trigger API health checks.
+- **Performance Tracking:** Track HTTP response status and latency.
+- **Security Analysis:** Review security checks and findings.
+- **Alert Management:** View and manage endpoint alerts.
+- **Check History:** Access previous API monitoring results.
+- **Protected Dashboard:** Authentication-protected frontend routes and backend APIs.
+
+## 🧰 Tech Stack
+
+### Frontend
+- React 18
+- TypeScript
+- Vite
+- CSS
+- Lucide React
+- React Router
+
+### Backend
+- Node.js
+- Express.js
+- MySQL
+- mysql2
+- bcryptjs
+- Express Session
+- Helmet
+- Express Rate Limit
+
+## 🏗️ Project Structure
+
+```text
+api_shield-/
+├── backend/
+│   ├── src/
+│   ├── demo/
+│   ├── schema.sql
+│   ├── setup.js
+│   ├── .env.example
+│   └── package.json
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+└── README.md
 ```
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+- Node.js 22 or later
+- MySQL 8.0 or later
+- npm
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/RAGHAV4056/api_shield-.git
+cd api_shield-
+```
+
+### 2. Configure the Backend
+
+```bash
+cd backend
 npm install
+```
+
+Create a `.env` file using `.env.example` as a reference.
+
+Configure your database credentials and session secret.
+
+### 3. Initialize the Database
+
+```bash
 npm run setup
+```
+
+### 4. Start the Backend
+
+```bash
 npm run dev
 ```
 
-You should see `Server running on port 3000`.
+Backend URL:
 
-4. Open a **second** terminal and start the practice API:
+`http://localhost:3000`
 
-```
-npm run demo
-```
+### 5. Start the Frontend
 
-5. Open `test.http` and click **Send Request** above each one, from top to bottom.
-   (This needs the "REST Client" extension in VS Code. It remembers your login by itself.)
+Open another terminal:
 
-| Command | What it does |
-|---|---|
-| `npm run setup` | Creates the database and tables. Run once. |
-| `npm run dev` | Starts the server. Restarts when you save a file. |
-| `npm run demo` | Starts 4 fake APIs on port 4000 to test with |
-
-## 2. What you know, and what is new
-
-| Already in your `prac` project | New here | File to read |
-|---|---|---|
-| Routes, controllers, models | **Middleware**: code that runs before the controller | `src/middleware/requireLogin.js` |
-| `db.query()` with `?` | **JOIN**: reading two tables together | `src/models/endpointModel.js` |
-| `createUser(email, password)` | **Hashing**: never save the real password | `src/controllers/authController.js` |
-| `req.params` | **Session**: remembers who is logged in | `src/app.js` |
-| Replying to requests | **fetch**: our server calls another API | `src/services/checkService.js` |
-| `.env` | **SSRF check**: blocks private addresses | `src/services/urlService.js` |
-
-A **service** is where the main work happens when it is too big for a controller.
-
-## 3. Read the code in this order
-
-1. `src/server.js` and `src/app.js`: how the app starts
-2. `src/routes/authRoutes.js`: which URL goes to which function
-3. `src/controllers/authController.js`: signup and login
-4. `src/middleware/requireLogin.js`: only 10 lines, but very important
-5. `src/controllers/endpointController.js`: the same pattern as your `userController`
-6. `src/services/checkService.js`: the main feature. Start at `runCheck()` at the bottom.
-
-## 4. What happens when you click "Run check"
-
-```
-POST /api/endpoints/1/checks
-   → endpointRoutes.js      finds the matching route
-   → requireLogin.js        are you logged in?          no → 401
-   → checkController.js     is this endpoint yours?     no → 404
-   → checkService.js        calls the API, measures time, checks headers
-   → checkModel.js          saves the result in MySQL
-   → JSON reply
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-| Status | Meaning |
-|---|---|
-| `UP` | Expected status code, and fast enough |
-| `DEGRADED` | Expected status code, but slower than your limit |
-| `DOWN` | Wrong status code, or no response |
+Frontend URL:
 
-## 5. All 19 APIs
+`http://localhost:5173`
 
-Everything except health, signup, login, google and logout needs login.
+## 🔐 Security
 
-| Method | Path | What it does |
-|---|---|---|
-| GET | `/api/health` | Is the server awake? |
-| POST | `/api/auth/signup` | Create an account |
-| POST | `/api/auth/login` | Log in |
-| POST | `/api/auth/google` | Log in with Google |
-| POST | `/api/auth/logout` | Log out |
-| GET | `/api/auth/me` | Who am I? |
-| GET | `/api/workspaces` | My workspaces |
-| POST | `/api/workspaces` | Create a workspace |
-| GET | `/api/workspaces/:wid/endpoints` | All endpoints |
-| POST | `/api/workspaces/:wid/endpoints` | Register an endpoint |
-| GET | `/api/workspaces/:wid/summary` | Dashboard numbers (last 24 hours) |
-| GET | `/api/workspaces/:wid/trends` | Dashboard graphs (one point per minute) |
-| GET | `/api/workspaces/:wid/security` | Security screen |
-| GET | `/api/workspaces/:wid/alerts` | Alerts. Add `?state=open` or `?state=resolved` |
-| GET | `/api/endpoints/:id` | One endpoint with its security results |
-| PATCH | `/api/endpoints/:id` | Change the name or slow limit |
-| DELETE | `/api/endpoints/:id` | Delete an endpoint |
-| POST | `/api/endpoints/:id/checks` | Run a check |
-| GET | `/api/endpoints/:id/checks` | Check history. Add `?limit=20` |
+- Password hashing using bcrypt.
+- Session-based authentication.
+- Protected backend routes.
+- Security response headers using Helmet.
+- Rate limiting.
+- Endpoint authorization confirmation.
+- URL validation and private-network protections.
 
-Every reply looks like the ones in your `prac` project:
+## 📊 Monitoring Workflow
 
-```
-{ "success": true, "message": "...", "data": ... }
-{ "success": false, "message": "What went wrong" }
-```
+1. Create an account and log in.
+2. Access the APIShield dashboard.
+3. Create or access a workspace.
+4. Register an API endpoint.
+5. Trigger a manual health check.
+6. Review response status and latency.
+7. Inspect security findings and alerts.
+8. Review historical check results.
 
-Delete and logout reply with `204`, which has no body.
+## 🚧 Current Limitations
 
-## 6. If something goes wrong
+- Health checks are manually triggered.
+- Automated scheduled monitoring is not implemented.
+- Google authentication requires additional configuration.
 
-| You see | Do this |
-|---|---|
-| `Access denied for user` | The MySQL password in `.env` is wrong |
-| `ECONNREFUSED` | MySQL is not running. Start it. |
-| `Unknown database` | Run `npm run setup` |
-| `EADDRINUSE` | Port 3000 is already used. Close the other terminal, or change `PORT`. |
-| `Please log in first` | Run the login request in `test.http` |
-| `Could not connect to this URL` | Start the demo API with `npm run demo` |
-| `Too many tries` | Restart the server, or wait 15 minutes |
+## 🔮 Future Improvements
 
-The demo APIs always fail the HTTPS and Strict-Transport-Security checks on your laptop,
-because `localhost` uses `http`. That is correct. They can pass once they are online.
+- Automated scheduled API monitoring.
+- Real-time monitoring and notifications.
+- Advanced analytics and performance trends.
+- API key management.
+- Expanded security testing.
+- Improved monitoring reports.
 
-## 7. Connect your React app
+## 👨‍💻 Contributors
 
-Put this in `vite.config.js`. The login cookie then works without any CORS setup.
+- **Raghav Sharma** — [@RAGHAV4056](https://github.com/RAGHAV4056)
+- **Shreya Sharma** — [@shreyasharma577](https://github.com/shreyasharma577)
+- **Pranav Arora** -  [@PranavArora08](https://github.com/PranavArora08)
+---
 
-```js
-server: {
-    proxy: { "/api": "http://localhost:3000" }
-}
-```
-
-In React, call `fetch("/api/auth/me")`, not `fetch("http://localhost:3000/api/auth/me")`.
-
-## 8. Turn on Google login
-
-1. In Google Cloud Console, create an OAuth client ID of type "Web application".
-2. Under "Authorized JavaScript origins", add `http://localhost` and `http://localhost:5173`.
-3. Paste the client ID into `GOOGLE_CLIENT_ID` in `.env` and restart the server.
-4. In React, use the `@react-oauth/google` package. Its button gives you a `credential`.
-   Send it to `POST /api/auth/google`.
-
-## 9. Before you put it online
-
-- Set `ALLOW_LOCAL_URLS=false`. This is very important.
-- Set `SESSION_SECRET` to a new long random text.
-- Set `NODE_ENV=production`, so the login cookie is sent only over HTTPS.
-- Never upload `.env` to GitHub. The `.gitignore` file already blocks it.
-
-APIShield gives basic diagnostics. It is not a full security audit.
+<p align="center">
+  Built to make API monitoring and security management simpler.
+</p>
