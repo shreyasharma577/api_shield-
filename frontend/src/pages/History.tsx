@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { apiRequest } from '../services/api'
+import { loadFromAllWorkspaces } from '../services/workspaces'
 
 type Check = {
   id: number
@@ -13,6 +14,7 @@ type Check = {
 
 type HistoryItem = Check & {
   endpointName: string
+  workspaceName: string
 }
 
 function History() {
@@ -25,21 +27,19 @@ function History() {
       setLoading(true)
       setError('')
 
-      const me = await apiRequest('/auth/me')
-      const workspaceId = me.data.workspaceId
-
-      const endpointResult = await apiRequest(
-        `/workspaces/${workspaceId}/endpoints`
+      const endpoints = await loadFromAllWorkspaces<{ id: number; name: string }>(
+        'endpoints'
       )
 
       const allChecks = await Promise.all(
-        endpointResult.data.map(async (endpoint: { id: number; name: string }) => {
+        endpoints.map(async (endpoint) => {
           const result = await apiRequest(`/endpoints/${endpoint.id}/checks?limit=100`)
 
           return result.data.map((check: Check) => ({
             ...check,
-            endpointName: endpoint.name
-          }))
+            endpointName: endpoint.name,
+            workspaceName: endpoint.workspaceName
+          })) as HistoryItem[]
         })
       )
 
@@ -83,6 +83,7 @@ function History() {
               <thead>
                 <tr>
                   <th>Endpoint</th>
+                  <th>Workspace</th>
                   <th>Status</th>
                   <th>HTTP Code</th>
                   <th>Latency</th>
@@ -93,6 +94,7 @@ function History() {
                 {checks.map((check) => (
                   <tr key={`${check.endpointName}-${check.id}`}>
                     <td>{check.endpointName}</td>
+                    <td>{check.workspaceName}</td>
                     <td>{check.status}</td>
                     <td>{check.httpCode ?? '—'}</td>
                     <td>{check.latencyMs} ms</td>

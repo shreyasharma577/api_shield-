@@ -8,9 +8,9 @@ import {
   History,
   Settings,
   Shield,
-  Activity,
   Layers
 } from 'lucide-react'
+import WorkspaceMenu from './WorkspaceMenu'
 
 const navigation = [
   { name: 'Overview', path: '/', icon: LayoutDashboard },
@@ -36,10 +36,7 @@ function Sidebar() {
       </div>
 
       <div className="workspace-label">WORKSPACE</div>
-      <div className="workspace">
-        <Activity size={17} />
-        <span>My workspace</span>
-      </div>
+      <WorkspaceMenu />
 
       <div className="nav-label">MENU</div>
 

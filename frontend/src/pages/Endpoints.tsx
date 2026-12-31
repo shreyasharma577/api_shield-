@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { Plus, RefreshCw, Trash2, Server, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api'
+import { getWorkspaces, loadFromAllWorkspaces } from '../services/workspaces'
+import type { Workspace } from '../utils/monitoring'
 import '../styles/monitoring.css'
 
 type Endpoint = {
@@ -12,10 +14,13 @@ type Endpoint = {
   method: string
   lastStatus: string | null
   lastLatencyMs: number | null
+  workspaceName: string
 }
 
 function Endpoints() {
   const [endpoints, setEndpoints] = useState<Endpoint[]>([])
+  const [workspaces, setWorkspaces] = useState<Workspace[]>([])
+  const [workspaceId, setWorkspaceId] = useState('')
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
@@ -30,11 +35,14 @@ function Endpoints() {
       setLoading(true)
       setError('')
 
-      const me = await apiRequest('/auth/me')
-      const workspaceId = me.data.workspaceId
+      const [workspaceList, endpointList] = await Promise.all([
+        getWorkspaces(),
+        loadFromAllWorkspaces<Endpoint>('endpoints')
+      ])
 
-      const result = await apiRequest(`/workspaces/${workspaceId}/endpoints`)
-      setEndpoints(result.data)
+      setWorkspaces(workspaceList)
+      setWorkspaceId((current) => current || String(workspaceList[0]?.id ?? ''))
+      setEndpoints(endpointList)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load endpoints')
     } finally {
@@ -52,9 +60,6 @@ function Endpoints() {
     setMessage('')
 
     try {
-      const me = await apiRequest('/auth/me')
-      const workspaceId = me.data.workspaceId
-
       await apiRequest(`/workspaces/${workspaceId}/endpoints`, {
         method: 'POST',
         body: JSON.stringify({
@@ -137,6 +142,18 @@ function Endpoints() {
           </div>
 
           <form onSubmit={addEndpoint}>
+            <label htmlFor="endpoint-workspace">Workspace</label>
+            <select
+              id="endpoint-workspace"
+              value={workspaceId}
+              onChange={(e) => setWorkspaceId(e.target.value)}
+              required
+            >
+              {workspaces.map((workspace) => (
+                <option key={workspace.id} value={workspace.id}>{workspace.name}</option>
+              ))}
+            </select>
+
             <label>Endpoint Name</label>
             <input
               value={name}
@@ -202,6 +219,7 @@ function Endpoints() {
               <thead>
                 <tr>
                   <th>Name</th>
+                  <th>Workspace</th>
                   <th>URL</th>
                   <th>Method</th>
                   <th>Status</th>
@@ -218,6 +236,7 @@ function Endpoints() {
                         {endpoint.name}
                       </Link>
                     </td>
+                    <td>{endpoint.workspaceName}</td>
                     <td className="endpoint-url">{endpoint.url}</td>
                     <td>{endpoint.method}</td>
                     <td>

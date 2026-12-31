@@ -68,14 +68,6 @@ function Settings() {
       </section>
 
       <section className="settings-card">
-        <div className="settings-card-heading">
-          <div>
-            <h2>Session Management</h2>
-            <p>Manage your current APIShield session.</p>
-          </div>
-          <span className="settings-icon">⌑</span>
-        </div>
-
         <div className="settings-logout">
           <div>
             <strong>Sign out</strong>

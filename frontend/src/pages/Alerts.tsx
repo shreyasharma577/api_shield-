@@ -1,99 +1,150 @@
-
-import { useEffect, useState } from 'react'
-import { apiRequest } from '../services/api'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, RefreshCw } from 'lucide-react'
+import HealthBadge from '../components/HealthBadge'
+import LoadState from '../components/LoadState'
+import RunCheckButton from '../components/RunCheckButton'
+import { useApi } from '../hooks/useApi'
+import { loadFromAllWorkspaces } from '../services/workspaces'
+import { formatTime, timeAgo, type Check, type Status } from '../utils/monitoring'
+import '../styles/monitoring.css'
 
 type Alert = {
   id: number
+  endpointId: number
   endpointName: string
-  status: string
+  workspaceName: string
+  status: Status
   reason: string
   startedAt: string
   resolvedAt: string | null
 }
 
+type TableProps = {
+  alerts: Alert[]
+  open: boolean
+  onChecked: (alert: Alert, check: Check) => void
+  onError: (message: string) => void
+}
+
+function AlertTable({ alerts, open, onChecked, onError }: TableProps) {
+  return (
+    <div className="table-scroll">
+      <table className="endpoint-table mon-table">
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Workspace</th>
+            <th>Problem</th>
+            <th>Reason</th>
+            <th>Started</th>
+            <th>{open ? 'Action' : 'Resolved'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {alerts.map((alert) => (
+            <tr key={alert.id}>
+              <td>
+                <Link className="mon-link" to={`/endpoints/${alert.endpointId}`}>
+                  {alert.endpointName}
+                </Link>
+              </td>
+              <td>{alert.workspaceName}</td>
+              <td><HealthBadge status={alert.status} /></td>
+              <td>{alert.reason}</td>
+              <td>{open ? timeAgo(alert.startedAt) : formatTime(alert.startedAt)}</td>
+              <td>
+                {alert.resolvedAt ? (
+                  formatTime(alert.resolvedAt)
+                ) : (
+                  <RunCheckButton
+                    endpointId={alert.endpointId}
+                    label="Check again"
+                    onDone={(check) => onChecked(alert, check)}
+                    onError={onError}
+                  />
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function describeCheck(name: string, check: Check) {
+  if (check.status === 'UP') return `${name} is working again, so its alert is resolved.`
+
+  const problem = check.status === 'DOWN' ? 'down' : 'slow'
+  return `${name} is ${problem}. ${check.error}.`
+}
+
 function Alerts() {
-  const [alerts, setAlerts] = useState<Alert[]>([])
-  const [filter, setFilter] = useState('all')
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data, error, reload } = useApi('alerts', () =>
+    loadFromAllWorkspaces<Alert>('alerts')
+  )
+  const [message, setMessage] = useState('')
+  const [checkError, setCheckError] = useState('')
 
-  async function loadAlerts() {
-    try {
-      setLoading(true)
-      setError('')
-
-      const me = await apiRequest('/auth/me')
-      const workspaceId = me.data.workspaceId
-      const result = await apiRequest(`/workspaces/${workspaceId}/alerts`)
-
-      setAlerts(result.data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load alerts')
-    } finally {
-      setLoading(false)
-    }
+  function showResult(alert: Alert, check: Check) {
+    setCheckError('')
+    setMessage(describeCheck(alert.endpointName, check))
+    reload()
   }
 
-  useEffect(() => {
-    loadAlerts()
-  }, [])
+  function showError(text: string) {
+    setMessage('')
+    setCheckError(text)
+  }
 
-  const filtered = alerts.filter((alert) => {
-    if (filter === 'open') return !alert.resolvedAt
-    if (filter === 'resolved') return !!alert.resolvedAt
-    return true
-  })
+  if (!data) return <LoadState error={error} onRetry={reload} />
+
+  const alerts = [...data].sort((a, b) => b.id - a.id) // newest first
+  const open = alerts.filter((alert) => !alert.resolvedAt)
+  const resolved = alerts.filter((alert) => alert.resolvedAt)
 
   return (
-    <div className="overview">
-      <div className="overview-top">
+    <div className="mon-page">
+      <div className="mon-top">
         <div>
           <h1>Alerts</h1>
-          <p>Track degraded and unavailable API endpoints.</p>
+          <p>
+            An alert opens when a check finds an API down or slow. It resolves by
+            itself when a later check passes.
+          </p>
         </div>
-        <button className="refresh-button" onClick={loadAlerts}>Refresh</button>
+        <button className="refresh-button" onClick={reload}>
+          <RefreshCw size={16} /> Refresh
+        </button>
       </div>
 
-      <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-        <option value="all">All alerts</option>
-        <option value="open">Open alerts</option>
-        <option value="resolved">Resolved alerts</option>
-      </select>
+      {checkError && <div className="endpoint-error" role="alert">{checkError}</div>}
+      {message && <div className="endpoint-message" role="status">{message}</div>}
 
-      {error && <p className="endpoint-error">{error}</p>}
-      {loading ? <p>Loading alerts...</p> : (
+      <div className="table-card">
+        <div className="table-heading">
+          <h2>Needs attention</h2>
+          <span>{open.length} open</span>
+        </div>
+        {open.length === 0 ? (
+          <div className="empty-state">
+            <CheckCircle2 size={30} />
+            <h3>No open alerts</h3>
+            <p>If a check finds a problem, it will show here.</p>
+          </div>
+        ) : (
+          <AlertTable alerts={open} open onChecked={showResult} onError={showError} />
+        )}
+      </div>
+
+      {resolved.length > 0 && (
         <div className="table-card">
-          {filtered.length === 0 ? (
-            <div className="empty-state">
-              <h3>No alerts found</h3>
-              <p>Alerts will appear when monitored APIs become degraded or unavailable.</p>
-            </div>
-          ) : (
-            <div className="table-scroll">
-              <table className="endpoint-table">
-                <thead>
-                  <tr>
-                    <th>Endpoint</th>
-                    <th>Status</th>
-                    <th>Reason</th>
-                    <th>Started</th>
-                    <th>State</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((alert) => (
-                    <tr key={alert.id}>
-                      <td>{alert.endpointName}</td>
-                      <td>{alert.status}</td>
-                      <td>{alert.reason}</td>
-                      <td>{new Date(alert.startedAt).toLocaleString()}</td>
-                      <td>{alert.resolvedAt ? 'Resolved' : 'Open'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <div className="table-heading">
+            <h2>Past alerts</h2>
+            <span>{resolved.length} resolved</span>
+          </div>
+          <AlertTable alerts={resolved} open={false} onChecked={showResult} onError={showError} />
         </div>
       )}
     </div>

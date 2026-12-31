@@ -1,13 +1,13 @@
-
-import { useEffect, useState } from 'react'
-import { apiRequest } from '../services/api'
-
-type Finding = {
-  rule: string
-  passed: boolean
-  severity: string
-  fix: string
-}
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { RefreshCw, ShieldCheck } from 'lucide-react'
+import LoadState from '../components/LoadState'
+import RunCheckButton from '../components/RunCheckButton'
+import SecurityItem from '../components/SecurityItem'
+import { useApi } from '../hooks/useApi'
+import { loadFromAllWorkspaces } from '../services/workspaces'
+import type { Check, Finding } from '../utils/monitoring'
+import '../styles/monitoring.css'
 
 type SecurityResult = {
   endpointId: number
@@ -18,86 +18,85 @@ type SecurityResult = {
 }
 
 function Security() {
-  const [results, setResults] = useState<SecurityResult[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const { data: results, error, reload } = useApi('security', () =>
+    loadFromAllWorkspaces<SecurityResult>('security')
+  )
+  const [checkError, setCheckError] = useState('')
 
-  async function loadSecurity() {
-    try {
-      setLoading(true)
-      setError('')
-
-      const me = await apiRequest('/auth/me')
-      const result = await apiRequest(
-        `/workspaces/${me.data.workspaceId}/security`
-      )
-
-      setResults(result.data)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load security data')
-    } finally {
-      setLoading(false)
-    }
+  function showResult(name: string, check: Check) {
+    // Security results come from the response, so no response means no results
+    setCheckError(
+      check.httpCode === null
+        ? `${name} did not respond, so its security could not be checked. ${check.error}.`
+        : ''
+    )
+    reload()
   }
 
-  useEffect(() => {
-    loadSecurity()
-  }, [])
+  if (!results) return <LoadState error={error} onRetry={reload} />
 
   return (
-    <div className="overview">
-      <div className="overview-top">
+    <div className="mon-page">
+      <div className="mon-top">
         <div>
           <h1>Security</h1>
-          <p>Review security findings across your endpoints.</p>
+          <p>
+            Each health check also looks for 5 basic security settings in the API's
+            response. Failed ones are listed first, with how to fix them.
+          </p>
         </div>
-        <button className="refresh-button" onClick={loadSecurity}>Refresh</button>
+        <button className="refresh-button" onClick={reload}>
+          <RefreshCw size={16} /> Refresh
+        </button>
       </div>
 
-      {error && <p className="endpoint-error">{error}</p>}
+      {checkError && <div className="endpoint-error" role="alert">{checkError}</div>}
 
-      {loading ? <p>Loading security findings...</p> : results.length === 0 ? (
+      {results.length === 0 ? (
         <div className="empty-state">
-          <h3>No security data available</h3>
-          <p>Register an endpoint and run a health check to generate security findings.</p>
+          <ShieldCheck size={30} />
+          <h3>No endpoints yet</h3>
+          <p>Add an endpoint first, then its security results will show here.</p>
         </div>
-      ) : results.map((endpoint) => (
-        <div className="table-card" key={endpoint.endpointId}>
-          <div className="table-heading">
-            <div>
-              <h2>{endpoint.name}</h2>
-              <p>{endpoint.passed} of {endpoint.total} checks passed</p>
-            </div>
-          </div>
+      ) : (
+        <div className="mon-workspaces">
+          {results.map(({ endpointId, name, workspaceName, passed, total, findings }) => (
+            <section className="mon-card" key={endpointId}>
+              <h2>
+                <Link className="mon-link" to={`/endpoints/${endpointId}`}>{name}</Link>
+              </h2>
+              <p className="mon-muted">
+                {workspaceName}
+                {total > 0 && `: ${passed} of ${total} passed`}
+              </p>
 
-          {endpoint.findings.length === 0 ? (
-            <p>No findings recorded yet. Run a health check first.</p>
-          ) : (
-            <div className="table-scroll">
-              <table className="endpoint-table">
-                <thead>
-                  <tr>
-                    <th>Security Check</th>
-                    <th>Result</th>
-                    <th>Severity</th>
-                    <th>Recommendation</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {endpoint.findings.map((finding, index) => (
-                    <tr key={`${finding.rule}-${index}`}>
-                      <td>{finding.rule}</td>
-                      <td>{finding.passed ? 'Passed' : 'Failed'}</td>
-                      <td>{finding.severity}</td>
-                      <td>{finding.fix}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+              {total === 0 ? (
+                <div className="mon-findings">
+                  <p className="mon-muted">
+                    No results yet. Run a check to see its security.
+                  </p>
+                  <p>
+                    <RunCheckButton
+                      endpointId={endpointId}
+                      label="Run check"
+                      onDone={(check) => showResult(name, check)}
+                      onError={setCheckError}
+                    />
+                  </p>
+                </div>
+              ) : (
+                <ul className="mon-findings">
+                  {[...findings]
+                    .sort((a, b) => Number(a.passed) - Number(b.passed))
+                    .map((finding) => (
+                      <SecurityItem key={finding.rule} finding={finding} />
+                    ))}
+                </ul>
+              )}
+            </section>
+          ))}
         </div>
-      ))}
+      )}
     </div>
   )
 }

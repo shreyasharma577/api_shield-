@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api'
+import type { Workspace } from '../utils/monitoring'
 import '../styles/monitoring.css'
 
 type Summary = {
@@ -30,6 +31,33 @@ type Endpoint = {
   url: string
   lastStatus: string | null
   lastLatencyMs: number | null
+  workspaceName: string
+}
+
+// Adds up the summaries of all workspaces
+function combineSummaries(summaries: Summary[]): Summary {
+  const sum = (pick: (summary: Summary) => number) =>
+    summaries.reduce((total, summary) => total + pick(summary), 0)
+
+  const totalChecks = sum((s) => s.totalChecks)
+  const failedChecks = sum((s) => s.failedChecks)
+  // A workspace with more checks counts more towards the average
+  const totalLatency = sum((s) => (s.averageLatencyMs ?? 0) * s.totalChecks)
+
+  return {
+    totalEndpoints: sum((s) => s.totalEndpoints),
+    up: sum((s) => s.up),
+    slow: sum((s) => s.slow),
+    down: sum((s) => s.down),
+    totalChecks,
+    failedChecks,
+    successRate:
+      totalChecks === 0
+        ? null
+        : Math.round(((totalChecks - failedChecks) / totalChecks) * 100),
+    averageLatencyMs:
+      totalChecks === 0 ? null : Math.round(totalLatency / totalChecks)
+  }
 }
 
 function Overview() {
@@ -43,16 +71,27 @@ function Overview() {
       setLoading(true)
       setError('')
 
-      const me = await apiRequest('/auth/me')
-      const workspaceId = me.data.workspaceId
+      const workspaces = await apiRequest('/workspaces')
 
-      const [summaryResult, endpointResult] = await Promise.all([
-        apiRequest(`/workspaces/${workspaceId}/summary`),
-        apiRequest(`/workspaces/${workspaceId}/endpoints`)
-      ])
+      const results = await Promise.all(
+        workspaces.data.map(async (workspace: Workspace) => {
+          const [summaryResult, endpointResult] = await Promise.all([
+            apiRequest(`/workspaces/${workspace.id}/summary`),
+            apiRequest(`/workspaces/${workspace.id}/endpoints`)
+          ])
 
-      setSummary(summaryResult.data)
-      setEndpoints(endpointResult.data)
+          return {
+            summary: summaryResult.data as Summary,
+            endpoints: endpointResult.data.map((endpoint: Endpoint) => ({
+              ...endpoint,
+              workspaceName: workspace.name
+            })) as Endpoint[]
+          }
+        })
+      )
+
+      setSummary(combineSummaries(results.map((result) => result.summary)))
+      setEndpoints(results.flatMap((result) => result.endpoints))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard')
     } finally {
@@ -131,7 +170,7 @@ function Overview() {
                 <Icon size={20} color={card.color} />
               </div>
               <h2>{card.value}</h2>
-              <span className="stat-caption">Current workspace</span>
+              <span className="stat-caption">All workspaces</span>
             </div>
           )
         })}
@@ -198,6 +237,7 @@ function Overview() {
               <thead>
                 <tr>
                   <th>Endpoint</th>
+                  <th>Workspace</th>
                   <th>URL</th>
                   <th>Status</th>
                   <th>Latency</th>
@@ -211,6 +251,7 @@ function Overview() {
                         {endpoint.name}
                       </Link>
                     </td>
+                    <td>{endpoint.workspaceName}</td>
                     <td className="endpoint-url">{endpoint.url}</td>
                     <td>
                       <span className={`health-status ${(endpoint.lastStatus || 'pending').toLowerCase()}`}>
