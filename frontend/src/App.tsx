@@ -11,6 +11,10 @@ import Security from './pages/Security'
 import Alerts from './pages/Alerts'
 import History from './pages/History'
 import Settings from './pages/Settings'
+import Workspaces from './pages/Workspaces'
+import WorkspaceDashboard from './pages/WorkspaceDashboard'
+import RegisterEndpoint from './pages/RegisterEndpoint'
+import EndpointDetail from './pages/EndpointDetail'
 import { apiRequest } from './services/api'
 import './index.css'
 
@@ -46,6 +50,10 @@ function ProtectedLayout() {
             <Route path="/alerts" element={<Alerts />} />
             <Route path="/history" element={<History />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/workspaces" element={<Workspaces />} />
+            <Route path="/workspaces/:workspaceId" element={<WorkspaceDashboard />} />
+            <Route path="/workspaces/:workspaceId/register" element={<RegisterEndpoint />} />
+            <Route path="/endpoints/:endpointId" element={<EndpointDetail />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

@@ -1,7 +1,9 @@
 
 import { useEffect, useState } from 'react'
 import { Plus, RefreshCw, Trash2, Server, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api'
+import '../styles/monitoring.css'
 
 type Endpoint = {
   id: number
@@ -211,7 +213,11 @@ function Endpoints() {
               <tbody>
                 {endpoints.map((endpoint) => (
                   <tr key={endpoint.id}>
-                    <td>{endpoint.name}</td>
+                    <td>
+                      <Link className="mon-link" to={`/endpoints/${endpoint.id}`}>
+                        {endpoint.name}
+                      </Link>
+                    </td>
                     <td className="endpoint-url">{endpoint.url}</td>
                     <td>{endpoint.method}</td>
                     <td>

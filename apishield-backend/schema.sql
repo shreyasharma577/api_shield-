@@ -1,7 +1,7 @@
 -- All the tables of APIShield.
 -- "npm run setup" runs this file for you.
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS shield_users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) UNIQUE,          -- empty for Google users
     password_hash VARCHAR(100),           -- empty for Google users
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
     user_id INT NOT NULL,
     name VARCHAR(100) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+    FOREIGN KEY (user_id) REFERENCES shield_users(user_id) ON DELETE CASCADE
 );
 
 -- One workspace has many endpoints (the APIs we check)

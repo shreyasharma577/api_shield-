@@ -9,7 +9,9 @@ import {
   Clock,
   RefreshCw
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { apiRequest } from '../services/api'
+import '../styles/monitoring.css'
 
 type Summary = {
   totalEndpoints: number
@@ -204,7 +206,11 @@ function Overview() {
               <tbody>
                 {endpoints.map((endpoint) => (
                   <tr key={endpoint.id}>
-                    <td>{endpoint.name}</td>
+                    <td>
+                      <Link className="mon-link" to={`/endpoints/${endpoint.id}`}>
+                        {endpoint.name}
+                      </Link>
+                    </td>
                     <td className="endpoint-url">{endpoint.url}</td>
                     <td>
                       <span className={`health-status ${(endpoint.lastStatus || 'pending').toLowerCase()}`}>

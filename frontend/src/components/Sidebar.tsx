@@ -8,7 +8,8 @@ import {
   History,
   Settings,
   Shield,
-  Activity
+  Activity,
+  Layers
 } from 'lucide-react'
 
 const navigation = [
@@ -17,6 +18,7 @@ const navigation = [
   { name: 'Security', path: '/security', icon: ShieldCheck },
   { name: 'Alerts', path: '/alerts', icon: Bell },
   { name: 'Check History', path: '/history', icon: History },
+  { name: 'Workspaces', path: '/workspaces', icon: Layers },
   { name: 'Settings', path: '/settings', icon: Settings }
 ]
 
