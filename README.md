@@ -1,161 +1,120 @@
+# APIShield
 
-# 🛡️ APIShield
+**A simple dashboard to monitor your APIs, track uptime & latency, and catch security issues in one place.**
 
-### An API Monitoring and Security Dashboard
+APIShield lets developers organize API endpoints into workspaces, run health checks, review security findings, and inspect alerts and check history—all behind secure session-based authentication.
 
-APIShield is a web-based platform designed to help developers register, monitor, and manage their API endpoints while tracking availability, response performance, and potential security issues.
+---
 
-It provides a centralized dashboard for managing API workspaces, performing health checks, reviewing security findings, and monitoring endpoint history.
+## Live Demo
 
-## ✨ Features
+- **Frontend (Vercel):** https://api-shield-zeta.vercel.app
+- **Backend (Render):** https://apishield-backend-unbq.onrender.com/api/health
 
-- **Authentication:** User registration, login, and session-based authentication.
-- **Workspace Management:** Organize API endpoints into workspaces.
-- **Endpoint Management:** Register, view, and delete monitored endpoints.
-- **Health Monitoring:** Manually trigger API health checks.
-- **Performance Tracking:** Track HTTP response status and latency.
-- **Security Analysis:** Review security checks and findings.
-- **Alert Management:** View and manage endpoint alerts.
-- **Check History:** Access previous API monitoring results.
-- **Protected Dashboard:** Authentication-protected frontend routes and backend APIs.
+---
 
-## 🧰 Tech Stack
+## What It Does
 
-### Frontend
-- React 18
-- TypeScript
-- Vite
-- CSS
-- Lucide React
-- React Router
+- **Accounts & Auth:** Sign up, log in, and stay signed in with secure sessions.
+- **Workspaces:** Group your APIs into separate workspaces and switch between them easily.
+- **Endpoint Monitoring:** Add, view, and delete API endpoints with custom HTTP methods, expected status codes, and latency/timeout thresholds.
+- **Health Checks:** Trigger manual checks to see real-time HTTP status codes and response latency.
+- **Security Findings:** Review automated rule checks, severity levels, and suggested fixes for each endpoint.
+- **Alerts & History:** Track active or resolved alerts and browse past health check results.
 
-### Backend
-- Node.js
-- Express.js
-- MySQL
-- mysql2
-- bcryptjs
-- Express Session
-- Helmet
-- Express Rate Limit
+---
 
-## 🏗️ Project Structure
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript, Vite, React Router, Lucide React, CSS |
+| **Backend** | Node.js, Express.js, bcryptjs, express-session, Helmet, Express Rate Limit |
+| **Database** | MySQL 8 (`mysql2`) |
+| **Hosting** | Vercel (Frontend), Render (Backend) |
+
+---
+
+## Database Schema
+
+![APIShield Database Schema](./API-Shield-DB-Script.png)
+
+### Tables Overview
+
+| Table | Purpose |
+| :--- | :--- |
+| **`shield_users`** | Stores user accounts (`username`, `password_hash`, `google_id`, `name`). |
+| **`sessions`** | Stores active login sessions (`session_id`, `expires`, `data`). |
+| **`workspaces`** | Groups endpoints under a user (`user_id` → `shield_users`). |
+| **`endpoints`** | Stores registered APIs, thresholds, and latest check status (`workspace_id` → `workspaces`). |
+| **`health_checks`** | Logs every check run with status, HTTP code, latency, and any errors (`endpoint_id` → `endpoints`). |
+| **`findings`** | Stores security check results, severity, and fix tips (`endpoint_id` → `endpoints`). |
+| **`alerts`** | Tracks endpoint outage/threshold alerts and when they start or resolve (`endpoint_id` → `endpoints`). |
+
+---
+
+## Project Structure
 
 ```text
 api_shield-/
-├── backend/
+├── apishield-backend/     # Express API & MySQL setup
 │   ├── src/
-│   ├── demo/
 │   ├── schema.sql
 │   ├── setup.js
 │   ├── .env.example
 │   └── package.json
-│
-├── frontend/
+├── frontend/              # React + Vite dashboard
 │   ├── src/
-│   ├── public/
+│   ├── vercel.json        # SPA routing config for Vercel
 │   └── package.json
-│
+├── API-Shield-DB-Script.png
 └── README.md
-```
 
-## ⚙️ Getting Started
+## Security Highlights
+Password hashing with bcrypt
 
-### Prerequisites
+Session-based authentication protecting all dashboard & API routes
 
-- Node.js 22 or later
-- MySQL 8.0 or later
-- npm
-- Git
+Security headers via Helmet and rate limiting to prevent abuse
 
-### 1. Clone the Repository
+URL validation and private-network protections
 
-```bash
-git clone https://github.com/RAGHAV4056/api_shield-.git
-cd api_shield-
-```
+Explicit endpoint authorization confirmation before monitoring
 
-### 2. Configure the Backend
+## How to Use
+Create an account and log in.
 
-```bash
-cd backend
-npm install
-```
+Open or create a Workspace.
 
-Create a `.env` file using `.env.example` as a reference.
+Add an API Endpoint (URL, method, expected status, timeout/latency limits).
 
-Configure your database credentials and session secret.
+Click Run Check to test availability and latency.
 
-### 3. Initialize the Database
+Check Security for rule findings and suggested fixes.
 
-```bash
-npm run setup
-```
+Monitor Alerts and History to track reliability over time.
 
-### 4. Start the Backend
+## Current Limitations & Roadmap
+Current Limitations
 
-```bash
-npm run dev
-```
+Health checks are triggered manually (no cron/scheduled runner yet).
 
-Backend URL:
+Google OAuth login requires extra configuration.
 
-`http://localhost:3000`
+Planned Improvements
 
-### 5. Start the Frontend
+Automated scheduled monitoring & background workers
 
-Open another terminal:
+Real-time notifications (email/webhook alerts)
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Performance trend charts & analytics
 
-Frontend URL:
+Expanded security checks and API key management
 
-`http://localhost:5173`
+## Contributors
 
-## 🔐 Security
-
-- Password hashing using bcrypt.
-- Session-based authentication.
-- Protected backend routes.
-- Security response headers using Helmet.
-- Rate limiting.
-- Endpoint authorization confirmation.
-- URL validation and private-network protections.
-
-## 📊 Monitoring Workflow
-
-1. Create an account and log in.
-2. Access the APIShield dashboard.
-3. Create or access a workspace.
-4. Register an API endpoint.
-5. Trigger a manual health check.
-6. Review response status and latency.
-7. Inspect security findings and alerts.
-8. Review historical check results.
-
-## 🚧 Current Limitations
-
-- Health checks are manually triggered.
-- Automated scheduled monitoring is not implemented.
-- Google authentication requires additional configuration.
-
-## 🔮 Future Improvements
-
-- Automated scheduled API monitoring.
-- Real-time monitoring and notifications.
-- Advanced analytics and performance trends.
-- API key management.
-- Expanded security testing.
-- Improved monitoring reports.
-
-## 👨‍💻 Contributors
-
-- **Raghav Sharma** — [@RAGHAV4056](https://github.com/RAGHAV4056)
 - **Shreya Sharma** — [@shreyasharma577](https://github.com/shreyasharma577)
+- **Raghav Sharma** — [@RAGHAV4056](https://github.com/RAGHAV4056)
 - **Pranav Arora** -  [@PranavArora08](https://github.com/PranavArora08)
 ---
 
