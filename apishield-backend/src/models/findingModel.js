@@ -1,6 +1,5 @@
 const db = require("../config/db");
 
-// Remove the old security results and save the new ones
 const replaceFindings = async (endpointId, findings) => {
     await db.query("DELETE FROM findings WHERE endpoint_id = ?", [endpointId]);
 
@@ -18,7 +17,6 @@ const getFindingsByEndpoint = async (endpointId) => {
         [endpointId]
     );
 
-    // MySQL saves true/false as 1/0, so we change it back
     return rows.map((row) => ({ ...row, passed: row.passed === 1 }));
 };
 

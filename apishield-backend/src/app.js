@@ -7,7 +7,7 @@ const db = require("./config/db");
 
 const app = express();
 
-// true only when the app is online, false on your laptop
+
 const isOnline = process.env.NODE_ENV === "production";
 
 if (isOnline) {
@@ -46,7 +46,6 @@ app.use((req, res) => {
     return res.status(404).json({ success: false, message: "Route not found" });
 });
 
-// Errors outside our controllers, for example broken JSON in the request
 app.use((error, req, res, next) => {
     if (error.type === "entity.parse.failed") {
         return res.status(400).json({ success: false, message: "The JSON you sent is not valid" });

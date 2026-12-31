@@ -1,5 +1,5 @@
 
-const API = '/api'
+const API = "/api";
 
 export async function apiRequest(
   endpoint: string,

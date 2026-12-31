@@ -9,7 +9,6 @@ const createCheck = async (endpointId, result) => {
     return saved.insertId;
 };
 
-// Newest check first
 const getChecksByEndpoint = async (endpointId, limit) => {
     const [rows] = await db.query(
         `SELECT check_id AS id, status, http_code AS httpCode, latency_ms AS latencyMs,

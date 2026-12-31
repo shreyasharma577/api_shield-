@@ -20,7 +20,6 @@ const resolveAlert = async (alertId) => {
     await db.query("UPDATE alerts SET resolved_at = NOW() WHERE alert_id = ?", [alertId]);
 };
 
-// Newest alert first
 const getAlertsByWorkspace = async (workspaceId) => {
     const [rows] = await db.query(
         `SELECT a.alert_id AS id, a.endpoint_id AS endpointId, e.name AS endpointName,

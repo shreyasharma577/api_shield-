@@ -26,13 +26,7 @@ const logInAndSend = (req, res, statusCode, user) => {
 
 const signup = async (req, res) => {
     try {
-        const { name, username, password } = req.body || {};
-        if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
-            return res.status(400).json({
-                success: false,
-                message: "Enter a valid name (maximum 100 characters)"
-            });
-        }
+        const { username, password } = req.body || {};
 
         if (typeof username !== "string" || !/^[a-zA-Z0-9_]{3,50}$/.test(username)) {
             return res.status(400).json({
@@ -58,7 +52,7 @@ const signup = async (req, res) => {
         }
 
         const passwordHash = await bcrypt.hash(password, 10);
-        const userId = await userModel.createUser(username, passwordHash, name.trim());
+        const userId = await userModel.createUser(username, passwordHash);
 
         await workspaceModel.createWorkspace(userId, "My workspace");
 
