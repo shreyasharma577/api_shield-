@@ -8,8 +8,8 @@ APIShield lets developers organize API endpoints into workspaces, run health che
 
 ## Live Demo
 
-- **Frontend (Vercel):** https://api-shield-zeta.vercel.app
-- **Backend (Render):** https://apishield-backend-unbq.onrender.com/api/health
+- **Frontend (Vercel):** [https://api-shield-zeta.vercel.app](https://api-shield-zeta.vercel.app)
+- **Backend (Render):** [https://apishield-backend-unbq.onrender.com/api/health](https://apishield-backend-unbq.onrender.com/api/health)
 
 ---
 
@@ -69,53 +69,51 @@ api_shield-/
 │   └── package.json
 ├── API-Shield-DB-Script.png
 └── README.md
+```
 
-## Security Highlights
-Password hashing with bcrypt
-
-Session-based authentication protecting all dashboard & API routes
-
-Security headers via Helmet and rate limiting to prevent abuse
-
-URL validation and private-network protections
-
-Explicit endpoint authorization confirmation before monitoring
+---
 
 ## How to Use
-Create an account and log in.
 
-Open or create a Workspace.
+1. Create an account and log in.
+2. Open or create a **Workspace**.
+3. Add an **API Endpoint** (URL, method, expected status, timeout/latency limits).
+4. Click **Run Check** to test availability and latency.
+5. Check **Security** for rule findings and suggested fixes.
+6. Monitor **Alerts** and **History** to track reliability over time.
 
-Add an API Endpoint (URL, method, expected status, timeout/latency limits).
+---
 
-Click Run Check to test availability and latency.
+## Security Highlights
 
-Check Security for rule findings and suggested fixes.
+- Password hashing with **bcrypt**
+- **Session-based authentication** protecting all dashboard & API routes
+- Security headers via **Helmet** and **rate limiting** to prevent abuse
+- **URL validation** and private-network protections
+- Explicit endpoint authorization confirmation before monitoring
 
-Monitor Alerts and History to track reliability over time.
+---
 
 ## Current Limitations & Roadmap
-Current Limitations
 
-Health checks are triggered manually (no cron/scheduled runner yet).
+**Current Limitations**
+- Health checks are triggered manually (no cron/scheduled runner yet).
+- Google OAuth login requires extra configuration.
 
-Google OAuth login requires extra configuration.
+**Planned Improvements**
+- Automated scheduled monitoring & background workers
+- Real-time notifications (email/webhook alerts)
+- Performance trend charts & analytics
+- Expanded security checks and API key management
 
-Planned Improvements
-
-Automated scheduled monitoring & background workers
-
-Real-time notifications (email/webhook alerts)
-
-Performance trend charts & analytics
-
-Expanded security checks and API key management
+---
 
 ## Contributors
 
 - **Shreya Sharma** — [@shreyasharma577](https://github.com/shreyasharma577)
 - **Raghav Sharma** — [@RAGHAV4056](https://github.com/RAGHAV4056)
-- **Pranav Arora** -  [@PranavArora08](https://github.com/PranavArora08)
+- **Pranav Arora** — [@PranavArora08](https://github.com/PranavArora08)
+
 ---
 
 <p align="center">
